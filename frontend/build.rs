@@ -1,0 +1,9 @@
+fn main() {
+    let manifest_dir = std::path::PathBuf::from(std::env::var_os("CARGO_MANIFEST_DIR").unwrap());
+    let library_paths = std::collections::HashMap::from([
+        ("orders".to_string(), manifest_dir.join("ui/orders.slint")),
+        ("theme".to_string(), manifest_dir.join("ui/themes.slint")),
+    ]);
+    let config = slint_build::CompilerConfiguration::new().with_library_paths(library_paths);
+    slint_build::compile_with_config("ui/app-window.slint", config).unwrap();
+}

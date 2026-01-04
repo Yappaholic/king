@@ -1,0 +1,11 @@
+[package]
+name = "frontend"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+serde = { version = "1.0.228", features = ["serde_derive", "derive"] }
+slint = {version = "1.14.1", features = ["serde"]}
+
+[build-dependencies]
+slint-build = "1.14.1"

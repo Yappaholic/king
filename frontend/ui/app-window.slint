@@ -1,0 +1,101 @@
+import { Button } from "std-widgets.slint";
+import {
+    OrderGrid,
+    OrderData,
+    FoodButton,
+    OrderHeader,
+    Signal,
+} from "orders.slint";
+import { Theme } from "theme.slint";
+export * from "orders.slint";
+
+global Pages {
+    in-out property <int> current: 1;
+    in-out property <int> total: 1;
+}
+
+export component SidebarButton inherits Rectangle {
+    in property <string> text;
+    callback on_click();
+    background: blue;
+    height: 76px;
+    width: 120px;
+
+    Text {
+        vertical-alignment: center;
+        horizontal-alignment: center;
+        text: text;
+        font-size: Theme.sidebarButton;
+        color: white;
+    }
+
+    TouchArea {
+        mouse-cursor: pointer;
+        clicked() => {
+            on_click()
+        };
+    }
+}
+
+component TopSidebar inherits VerticalLayout {
+    spacing: 20px;
+
+    SidebarButton {
+        text: "Next\nPage";
+        on_click() => {
+            if (Pages.current < Pages.total) {
+                Pages.current += 1;
+            }
+        }
+    }
+
+    Text {
+        font-size: Theme.sidebarButton;
+        vertical-alignment: center;
+        horizontal-alignment: center;
+        text: Pages.current + " / " + Pages.total;
+    }
+
+    SidebarButton {
+        text: "Previous\nPage";
+        on_click() => {
+            if (Pages.current > 1) {
+                Pages.current -= 1;
+            }
+        }
+    }
+}
+
+component Sidebar inherits VerticalLayout {
+    alignment: space-between;
+    spacing: 10px;
+
+    TopSidebar { }
+
+    SidebarButton {
+        callback undo;
+        text: "Undo";
+        on_click => {
+            undo();
+        }
+    }
+}
+
+export component MainWindow inherits Window {
+    in-out property <int> currentPage: 1;
+    in-out property <int> totalPages: 1;
+    pure callback get_all_orders() -> [OrderData];
+    in-out property <[OrderData]> orders;
+    background: skyblue;
+    full-screen: false;
+    HorizontalLayout {
+        alignment: start;
+        spacing: 100px;
+        padding: 24px;
+        Sidebar { }
+
+        OrderGrid {
+            orders: orders;
+        }
+    }
+}

@@ -1,0 +1,152 @@
+import { Theme } from "theme.slint";
+
+export struct Modifier {
+    name: string,
+    positive: bool,
+}
+
+
+export struct Food {
+  name: string,
+  modifiers: [Modifier],
+}
+
+export enum OrderType {
+  MToGo,
+  MToStay,
+  ToGo,
+  ToStay,
+  Delivery
+}
+
+//@rust-attr(derive(serde::Serialize, serde::Deserialize))
+export struct OrderData {
+    id: int,
+    foods: [Food],
+    done: bool,
+    order_type: OrderType,
+}
+
+export global Signal {
+    callback updateFood(order_id: int);
+    callback updateOrder(id: int);
+}
+
+export component FoodButton inherits Rectangle {
+    in-out property <Food> data;
+    in-out property <int> order_id;
+    in-out property <bool> done: false;
+    area := TouchArea {
+        clicked => {
+            Signal.updateFood(root.order_id);
+        }
+    }
+
+    background: done ? blue : beige;
+    height: 30px;
+    VerticalLayout {
+        padding-left: 6px;
+        padding-top: 2px;
+        Text {
+            text: data.name;
+            color: done ? white : black;
+        }
+
+        if (data.modifiers.length != 0):  Rectangle {
+            for modifier in data.modifiers: Text {
+                text: modifier.name;
+                color: modifier.positive ? green : red;
+            }
+        }
+    }
+}
+
+export component OrderHeader inherits Rectangle {
+    in-out property <bool> done: false;
+    in-out property <int> id;
+    in-out property <OrderType> from;
+    function getFromName() -> string {
+        if (root.from == OrderType.ToGo) {
+            return "To Go";
+        } else if (root.from == OrderType.ToStay) {
+            return "To Stay";
+        }
+        return "";
+    }
+    background: done ? blue : yellow;
+    area := TouchArea {
+        clicked() => {
+            Signal.updateOrder(root.id);
+        }
+    }
+
+    border-top-left-radius: 6px;
+    border-top-right-radius: 6px;
+
+    HorizontalLayout {
+        padding-left: 6px;
+        padding-right: 6px;
+        spacing: 12px;
+        alignment: space-between;
+        Text {
+            text: id;
+            font-size: Theme.orderHeader;
+            vertical-alignment: center;
+        }
+
+        HorizontalLayout {
+            spacing: 4px;
+            Text {
+                text: getFromName();
+                font-size: Theme.orderHeader;
+                vertical-alignment: center;
+            }
+
+            Image {
+                source: @image-url("icons/register.png");
+                width: 36px;
+                height: 36px;
+            }
+        }
+    }
+}
+
+export component OrderBody inherits VerticalLayout {
+    spacing: 2px;
+    in-out property <int> order_id;
+    in-out property <[Food]> foods;
+    for food in foods: FoodButton {
+        order_id: root.order_id;
+        data: { name: food.name, modifiers: food.modifiers };
+    }
+}
+
+export component Order inherits Rectangle {
+    border-radius: 6px;
+    background: beige;
+    min-height: 100px;
+    width: 200px;
+    in-out property <OrderData> data;
+    VerticalLayout {
+        OrderHeader {
+            id: data.id;
+            from: data.order-type;
+        }
+
+        OrderBody {
+            order_id: data.id;
+            foods: data.foods;
+        }
+    }
+}
+
+export component OrderGrid inherits Window {
+    in-out property <[OrderData]> orders;
+    VerticalLayout {
+        min-height: 100px;
+        spacing: 12px;
+        for order[i] in orders: Order {
+            data: order;
+        }
+    }
+}
