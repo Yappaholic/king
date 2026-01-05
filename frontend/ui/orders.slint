@@ -130,6 +130,7 @@ export component Order inherits Rectangle {
     VerticalLayout {
         OrderHeader {
             id: data.id;
+            done: data.done;
             from: data.order-type;
         }
 
@@ -142,7 +143,11 @@ export component Order inherits Rectangle {
 
 export component OrderGrid inherits Window {
     in-out property <[OrderData]> orders;
-    VerticalLayout {
+    pure function get_cols() -> int {
+        return 1;
+    }
+    background: skyblue;
+    for col in get_cols(): VerticalLayout {
         min-height: 100px;
         spacing: 12px;
         for order[i] in orders: Order {
