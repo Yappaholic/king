@@ -69,6 +69,7 @@ component TopSidebar inherits VerticalLayout {
 component Sidebar inherits VerticalLayout {
     alignment: space-between;
     spacing: 10px;
+    pure callback get_orders();
 
     TopSidebar { }
 
@@ -76,7 +77,7 @@ component Sidebar inherits VerticalLayout {
         callback undo;
         text: "Undo";
         on_click => {
-            undo();
+            root.get_orders();
         }
     }
 }
@@ -92,7 +93,9 @@ export component MainWindow inherits Window {
         alignment: start;
         spacing: 100px;
         padding: 24px;
-        Sidebar { }
+        Sidebar {
+            get_orders => get_all_orders();
+        }
 
         OrderGrid {
             orders: orders;
